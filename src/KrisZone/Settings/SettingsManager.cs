@@ -103,7 +103,32 @@ namespace KrisZone.Settings
                 Current.Layouts.Remove(toRemove);
             }
 
+            RenamePriorityGrid();
+
             Save();
+        }
+
+        private const string PriorityGridName    = "우선순위 그리드";
+        private const string PriorityGridOldName = "Priority Grid";
+        private static readonly string RenameBackupPath = Path.Combine(ConfigDir, "settings.backup-1.2.5.json");
+
+        // 1.2.5 까지 영어 이름으로 저장된 기본 템플릿을 한글 이름으로 바꾼다(Id 는 그대로).
+        // ⚠ 위의 중복 정리보다 뒤에 있어야 한다. 이름이 겹치면 그 정리가 레이아웃을 지운다.
+        //   같은 이유로 한글 이름이 이미 있으면 바꾸지 않는다(다음 실행 때 지워진다).
+        // 여기서 난 예외를 밖으로 내보내면 Load()가 설정 전체를 기본값으로 되돌린다.
+        // 이름 하나 때문에 그렇게 되면 안 되므로, 실패하면 옛 이름으로 두고 넘어간다.
+        private static void RenamePriorityGrid()
+        {
+            try
+            {
+                var old = Current.Layouts.Where(l => l.IsTemplate && l.Name == PriorityGridOldName).ToList();
+                if (old.Count != 1 || Current.Layouts.Any(l => l.Name == PriorityGridName)) return;
+
+                // 이 시점의 파일은 아직 이번 실행이 손대기 전 내용이다(Save()는 맨 끝).
+                if (!File.Exists(RenameBackupPath)) File.Copy(ConfigPath, RenameBackupPath);
+                old[0].Name = PriorityGridName;
+            }
+            catch { }
         }
 
         // MigrateTemplates()가 되살리는 기본 템플릿 3종의 단일 출처.
@@ -249,7 +274,7 @@ namespace KrisZone.Settings
                 new(0.5, 0,   0.5, 0.5),
                 new(0.5, 0.5, 0.5, 0.5),
             };
-            return new ZoneLayout { Name = "Priority Grid", Type = LayoutType.Grid, Grid = meta, Zones = zones };
+            return new ZoneLayout { Name = PriorityGridName, Type = LayoutType.Grid, Grid = meta, Zones = zones };
         }
 
         private static List<ZoneRect> GridMetaToZoneRects(GridMeta meta, int rows, int cols,
