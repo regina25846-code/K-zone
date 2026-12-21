@@ -40,6 +40,10 @@ namespace KrisZone
             _hookLocation = NativeMethods.SetWinEventHook(NativeMethods.EVENT_OBJECT_LOCATIONCHANGE, NativeMethods.EVENT_OBJECT_LOCATIONCHANGE, IntPtr.Zero, _delegate, 0, 0, flags);
         }
 
+        /// <summary>등록에 성공한 훅 수(생존 기록용).</summary>
+        public string HookStatus =>
+            $"{new[] { _hookMoveStart, _hookMoveEnd, _hookLocation }.Count(h => h != IntPtr.Zero)}/3";
+
         public void Uninstall()
         {
             if (_hookMoveStart != IntPtr.Zero) { NativeMethods.UnhookWinEvent(_hookMoveStart); _hookMoveStart = IntPtr.Zero; }

@@ -32,7 +32,7 @@ namespace KrisZone
         private const long MaxBytes = 256 * 1024;  // 이 크기를 넘으면 회전
         private const int KeepLines = 400;         // 회전 시 마지막 N줄만 남김
 
-        private static string Dir => Path.Combine(
+        internal static string Dir => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "K-Zone");
 
         // crash.log와 같은 폴더(%APPDATA%\K-Zone)에 둔다 — 문제 생겼을 때 한 곳만 보면 되도록.
@@ -40,6 +40,14 @@ namespace KrisZone
         private static string MarkerPath => Path.Combine(Dir, "session.lock");
 
         public static string LogFilePath => LogPath;
+
+        /// <summary>
+        /// 이 프로세스가 BeginSession으로 실행을 시작했는지. 중복 실행으로 물러나는 인스턴스는 false다.
+        /// </summary>
+        internal static bool IsSessionOpen
+        {
+            get { lock (Gate) return _sessionOpen && !_sessionClosed; }
+        }
 
         // ── 공개 API ─────────────────────────────────────────────────────────
 
@@ -170,10 +178,13 @@ namespace KrisZone
                 var parts = raw.Split('|');
                 var startedAt = parts.Length >= 3 ? parts[2] : "시각 불명";
 
-                if (parts.Length >= 2
-                    && int.TryParse(parts[0], out var oldPid)
-                    && long.TryParse(parts[1], out var oldTicks)
-                    && IsStillRunning(oldPid, oldTicks))
+                long oldTicks = 0;
+                int oldPid = 0;
+                bool known = parts.Length >= 2
+                    && int.TryParse(parts[0], out oldPid)
+                    && long.TryParse(parts[1], out oldTicks);
+
+                if (known && IsStillRunning(oldPid, oldTicks))
                 {
                     // 정상적으로는 중복실행 방지에서 걸러지므로 여기 오면 이례적인 상황이다.
                     Write(Format("PREVIOUS_RUN_STILL_ALIVE", "앱 내부",
@@ -183,7 +194,9 @@ namespace KrisZone
 
                 Write(Format("PREVIOUS_RUN_NO_EXIT_RECORD", "알 수 없음",
                     $"직전 실행({startedAt} 시작, pid={parts[0]})이 종료 기록을 남기지 못하고 사라졌다 " +
-                    "— 외부 강제종료·전원차단·커널 정지 의심"));
+                    "— 외부 강제종료·전원차단·커널 정지 의심" +
+                    // 사라진 '시각'은 다시 켠 시각으로는 알 수 없다 — 마지막 생존 기록을 같이 남긴다(PND-0478).
+                    (known ? AliveRecorder.DescribeLast(oldPid, oldTicks) : "")));
                 File.Delete(MarkerPath);
             }
             catch { }

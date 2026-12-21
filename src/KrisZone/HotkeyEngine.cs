@@ -24,6 +24,10 @@ namespace KrisZone
         private const uint MOD_NOREPEAT = 0x4000;
 
         private HotkeyForm? _form;
+        private bool _pinHotkeyOk;
+
+        /// <summary>항상 위 단축키(Win+Ctrl+X) 등록 성공 여부(생존 기록용).</summary>
+        public string HookStatus => _pinHotkeyOk ? "1/1" : "0/1";
 
         public HotkeyEngine()
         {
@@ -47,7 +51,7 @@ namespace KrisZone
             }
 
             if (SettingsManager.Current.AlwaysOnTopEnabled)
-                RegisterHotKey(_form.Handle, 5, MOD_WIN | MOD_CTRL | MOD_NOREPEAT, (uint)Keys.X);
+                _pinHotkeyOk = RegisterHotKey(_form.Handle, 5,MOD_WIN | MOD_CTRL | MOD_NOREPEAT, (uint)Keys.X);
         }
 
         public void Reinstall()

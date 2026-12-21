@@ -43,6 +43,9 @@ namespace KrisZone
             AccentColor.StartTracking();
         }
 
+        /// <summary>등록에 성공한 훅 수(생존 기록용).</summary>
+        public string HookStatus => _hookLocation != IntPtr.Zero ? "1/1" : "0/1";
+
         // SystemEvents는 UI 스레드 보장이 없으므로 Dispatcher로 옮겨서 처리한다.
         private void OnAccentChanged()
         {

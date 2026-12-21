@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows;
 using System.Windows.Forms;
 using Microsoft.Win32;
@@ -76,6 +77,12 @@ namespace KrisZone
             _hotkeys = new HotkeyEngine();
             _hotkeys.Install();
 
+            // «살아 있음» 기록 — 중복 실행 검사를 통과한 인스턴스만 여기까지 온다(PND-0478).
+            if (e.Args.Contains(AliveRecorder.OffSwitch, StringComparer.OrdinalIgnoreCase))
+                ExitLogger.Log("ALIVE_RECORD_OFF", "앱 내부", $"실행 인자 {AliveRecorder.OffSwitch} — 생존 기록을 하지 않음");
+            else
+                AliveRecorder.Start($"창 이동 {_engine.HookStatus}, 항상 위 {_alwaysOnTop.HookStatus}, 단축키 {_hotkeys.HookStatus}");
+
             if (SettingsManager.IsFirstRun)
                 SetAutoStart(true);
             else if (IsAutoStartEnabled())
@@ -96,6 +103,7 @@ namespace KrisZone
             // 정리 작업이 예외로 터져도 종료 기록은 남도록 맨 앞에서 기록한다.
             ExitLogger.EndSession("APP_EXIT", "앱 내부", $"WPF 종료 완료 (exitCode={e.ApplicationExitCode})");
 
+            AliveRecorder.Stop();
             _engine?.Dispose();
             _hotkeys?.Dispose();
             _alwaysOnTop?.Dispose();
