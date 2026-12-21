@@ -441,7 +441,7 @@
                             </Rectangle>
 
                             <!-- .desc : 13px/1.78/ink-2 -->
-                            <TextBlock FontSize="13" Foreground="#525B6B" FontWeight="Medium"
+                            <TextBlock FontSize="13" Foreground="#525B6B" FontWeight="Regular"
                                        LineHeight="23" LineStackingStrategy="BlockLineHeight"
                                        Margin="0,0,0,12"><Run Text="윈도우 멀티 모니터 존 분할 관리"/><LineBreak/><Run Text="드래그로 앱을 정해진 영역에 배치"/></TextBlock>
 

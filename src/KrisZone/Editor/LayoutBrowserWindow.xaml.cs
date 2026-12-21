@@ -204,7 +204,7 @@ namespace KrisZone.Editor
 
             var nameText = new TextBlock
             {
-                Text = layout.Name, FontSize = 15, FontWeight = FontWeights.SemiBold,
+                Text = layout.Name, FontSize = 15, FontWeight = FontWeights.Bold,
                 FontFamily = UiFont,
                 Foreground = new SolidColorBrush(DarkColor),
                 VerticalAlignment = VerticalAlignment.Center,

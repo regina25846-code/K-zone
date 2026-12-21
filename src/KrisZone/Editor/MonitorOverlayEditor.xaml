@@ -196,7 +196,7 @@
                 </Style>
             </Border.Resources>
             <StackPanel>
-                <TextBlock FontSize="19" FontWeight="SemiBold" Foreground="#22252B" Margin="0,0,0,16"
+                <TextBlock FontSize="19" FontWeight="Bold" Foreground="#22252B" Margin="0,0,0,16"
                            Text="K-Zone 레이아웃 편집기"/>
 
                 <!-- .rule : 양끝이 사라지는 헤어라인 (AboutWindow와 동일 규격) -->
@@ -288,7 +288,7 @@
                             <ControlTemplate TargetType="Button">
                                 <Border x:Name="Bd" Background="#2E4272" CornerRadius="8" Padding="0,10">
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                      TextElement.Foreground="White" TextElement.FontSize="17" TextElement.FontWeight="SemiBold"/>
+                                                      TextElement.Foreground="White" TextElement.FontSize="17" TextElement.FontWeight="Bold"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
