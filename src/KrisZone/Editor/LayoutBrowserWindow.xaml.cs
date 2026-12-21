@@ -292,20 +292,16 @@ namespace KrisZone.Editor
                             ? layoutRef.Name.Substring(0, NameShownMaxLength) + "…"
                             : layoutRef.Name;
 
-                    string body = SettingsManager.IsRestoredOnLaunch(layoutRef)
-                        ? $"\"{shown}\" 레이아웃을 지웁니다. 기본 레이아웃이라 다음 실행 때 다시 나타납니다."
-                        : $"\"{shown}\" 레이아웃을 지웁니다. 되돌릴 수 없습니다.";
-
+                    // 모니터가 쓰고 있는 레이아웃이면 어느 모니터인지도 같이 알려준다.
                     bool confirmed = ConfirmDialog.Ask(
                         this,
                         "레이아웃을 지울까요?",
-                        body,
+                        LayoutRemoval.ConfirmBody(layoutRef, shown),
                         "지우기",
                         "그만두기");
                     if (!confirmed) return;
 
-                    SettingsManager.Current.Layouts.Remove(layoutRef);
-                    SettingsManager.Save();
+                    LayoutRemoval.Remove(layoutRef);
                     BuildLayoutCards();
                 };
                 menu.Items.Add(deleteItem);
