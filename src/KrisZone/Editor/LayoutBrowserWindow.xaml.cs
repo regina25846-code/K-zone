@@ -42,7 +42,7 @@ namespace KrisZone.Editor
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
             // 가장 큰 모니터(면적 기준) 기본 선택
-            var monitors = MonitorManager.Monitors.OrderBy(m => m.Bounds.X).ToList();
+            var monitors = MonitorManager.Monitors;   // 이미 번호 순서다
             _selectedMonitorIndex = monitors
                 .Select((m, i) => (area: m.Bounds.Width * m.Bounds.Height, idx: i))
                 .OrderByDescending(x => x.area)
@@ -56,13 +56,13 @@ namespace KrisZone.Editor
         private void BuildMonitorTabs(int selectedIndex = 0)
         {
             MonitorPanel.Children.Clear();
-            var monitors = MonitorManager.Monitors.OrderBy(m => m.Bounds.X).ToList();
-            _selectedMonitor = monitors.Count > selectedIndex ? monitors[selectedIndex] : null;
+            var monitors = MonitorManager.Monitors;
+            _selectedMonitor= monitors.Count > selectedIndex ? monitors[selectedIndex] : null;
 
             for (int i = 0; i < monitors.Count; i++)
             {
                 int localI = i;
-                var tab = CreateMonitorTab(monitors[i], i + 1, i == selectedIndex);
+                var tab = CreateMonitorTab(monitors[i], monitors[i].Number, i == selectedIndex);
                 MonitorPanel.Children.Add(tab);
                 tab.MouseLeftButtonDown += (_, _) =>
                 {
